@@ -32,8 +32,8 @@
     ytchannel    YouTube channel ID (UC...), plays whatever that channel has live
     ytlist       YouTube playlist ID
     stream       HLS (.m3u8) or MP4 URL, e.g. from an encoder
-    mute         1 = muted (default, needed for autoplay), 0 = sound on. If the
-                 browser blocks sound, the video plays muted instead.
+    mute         Sound is on by default. 1 = muted. If the browser blocks sound, the
+                 video plays muted instead. (YouTube videos stay muted unless mute=0.)
     videorefresh Minutes between video reloads to recover a stalled stream (default: 240, 0 = never)
     title        Heading in the info strip
     msg          Message in the info strip
@@ -495,7 +495,7 @@
     jfrefresh: "30",
     resumehours: "2",
     cc: "1",
-    mute: "1",
+    mute: "",
     videorefresh: "240",
     title: "Northeastern Tribal Health System",
     msg: "Welcome! Please check in at the front desk.",
@@ -629,7 +629,7 @@
     if (hlsInstance) { try { hlsInstance.destroy(); } catch (e) {} hlsInstance = null; }
     var v = document.createElement("video");
     v.autoplay = true;
-    v.muted = cfg.mute !== "0";
+    v.muted = cfg.mute === "1";
     v.loop = true;
     v.playsInline = true;
     v.setAttribute("playsinline", "");
@@ -861,7 +861,7 @@
     var p = v.play();
     if (!p || !p.then) { return; }
     p.then(function () {
-      debugLine("sound", v.muted ? "muted (mute=0 in the URL turns it on)" : "on");
+      debugLine("sound", v.muted ? "muted (mute=1 in the URL)" : "on");
     }).catch(function (e) {
       if (!v.muted && e && e.name === "NotAllowedError") {
         v.muted = true;
@@ -889,7 +889,7 @@
     videoBox.innerHTML = "";
     var v = document.createElement("video");
     v.autoplay = true;
-    v.muted = cfg.mute !== "0";
+    v.muted = cfg.mute === "1";
     v.playsInline = true;
     v.setAttribute("playsinline", "");
     v.preload = "auto";
@@ -1565,7 +1565,7 @@
   // ---------- Pick up new versions of this page automatically ----------
   // Bump PAGE_VERSION whenever this file changes. Players compare it against the
   // copy on GitHub and reload (with a cache-busting parameter) when it differs.
-  var PAGE_VERSION = "2026-11-18.3";
+  var PAGE_VERSION = "2026-12-03.1";
   debugLine("page", "version " + PAGE_VERSION);
   var su = num(cfg.selfupdate, 10);
   if (su > 0 && location.protocol.indexOf("http") === 0) {
