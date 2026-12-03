@@ -41,7 +41,7 @@
     reloadhour   Hour (0-23) for a full page reload each day (default: 3, -1 = never)
     selfupdate   Minutes between checks for a newer version of this page on GitHub; reloads
                  automatically when one is found (default: 10, 0 = never)
-    trivia       1 = play a short trivia break between Jellyfin videos (default: 0 = off)
+    trivia       Short trivia breaks between Jellyfin videos (default: 1 = on, 0 = off)
     triviaevery  Minutes between trivia breaks (default: 30). A break only starts when a
                  video ends, never in the middle of one. 0 = after every video, for testing.
     triviaitems  Items per break (default: 3, e.g. two questions and a fun fact)
@@ -502,7 +502,7 @@
     tz: "America/Chicago",
     reloadhour: "3",
     selfupdate: "10",
-    trivia: "0",
+    trivia: "1",
     triviaevery: "30",
     triviaitems: "3",
     triviaq: "12",
@@ -1565,7 +1565,7 @@
   // ---------- Pick up new versions of this page automatically ----------
   // Bump PAGE_VERSION whenever this file changes. Players compare it against the
   // copy on GitHub and reload (with a cache-busting parameter) when it differs.
-  var PAGE_VERSION = "2026-12-03.1";
+  var PAGE_VERSION = "2026-12-03.2";
   debugLine("page", "version " + PAGE_VERSION);
   var su = num(cfg.selfupdate, 10);
   if (su > 0 && location.protocol.indexOf("http") === 0) {
