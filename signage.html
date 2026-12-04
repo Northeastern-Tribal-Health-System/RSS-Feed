@@ -61,6 +61,7 @@
     adsevery     Minutes between breaks (default: 15). Like trivia, a break only starts when
                  a video ends. 0 = after every video, for testing.
     adsmax       Seconds per break (default: 150). There is always at least one item.
+                 When trivia is due at the end of a break, it plays right after the break.
     resumehours  After a reload or power cycle, a Jellyfin video that was cut off picks up
                  where it stopped if that was less than this many hours ago (default: 2),
                  so each morning starts with a fresh video instead of yesterday's last one.
@@ -1248,7 +1249,11 @@
     var check = due ? Promise.all([spotLoad(promoSrc), spotLoad(adSrc)]) : Promise.resolve([0, 0]);
     check.then(function (counts) {
       if (due && (counts[0] || counts[1])) {
-        playBreak(buildBreak(), jfPlayNext);
+        // Trivia rides along right after the break when it is due too, so long
+        // shows (which always leave a break due) do not crowd it out.
+        playBreak(buildBreak(), function () {
+          if (triviaDue()) { playTrivia(jfPlayNext); } else { triviaNote(); jfPlayNext(); }
+        });
       } else if (triviaDue()) {
         playTrivia(jfPlayNext);
       } else {
@@ -1565,7 +1570,7 @@
   // ---------- Pick up new versions of this page automatically ----------
   // Bump PAGE_VERSION whenever this file changes. Players compare it against the
   // copy on GitHub and reload (with a cache-busting parameter) when it differs.
-  var PAGE_VERSION = "2026-12-03.2";
+  var PAGE_VERSION = "2026-12-04.1";
   debugLine("page", "version " + PAGE_VERSION);
   var su = num(cfg.selfupdate, 10);
   if (su > 0 && location.protocol.indexOf("http") === 0) {
